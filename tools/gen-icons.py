@@ -34,6 +34,7 @@ ICONS = {
     "ellipsis": "ellipsis",
     "globe": "globe",
     "power": "power",
+    "chevron-down": "chevron-down",
 }
 
 # For elements that can't carry a pseudo-element (e.g. <select>): plain

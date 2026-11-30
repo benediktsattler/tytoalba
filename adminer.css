@@ -2,7 +2,7 @@
  * Tyto Alba — Adminer theme
  * https://github.com/benediktsattler/tytoalba
  *
- * Version   1.0.0  (2026-10-26)
+ * Version   1.0.0  (2026-11-30)
  * Tested    Adminer 5.4.2, 6.1.2, 6.2.0
  * Author    Benedikt Nierula
  * License   MIT
@@ -142,6 +142,7 @@
    --i-ellipsis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/svg%3E");
    --i-globe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
    --i-power: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v10'/%3E%3Cpath d='M18.4 6.6a9 9 0 1 1-12.77.04'/%3E%3C/svg%3E");
+   --i-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
    --img-ellipsis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b7b85' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/svg%3E");
 }
 /* Fira Mono (dotted zero), SIL OFL 1.1 — fonts/OFL.txt. Text-only subset
@@ -279,7 +280,8 @@ a.doc:not(:has(*))::before,
 .column a::before,
 #foot #lang::after,
 #foot .logout::after,
-#import.hidden::before,
+a[href="#import"]::before,
+a[href="#import"]::after,
 .js fieldset>.hidden::before {
     content: "";
     background-color: currentColor;
@@ -414,6 +416,10 @@ p>label>input[type="checkbox"]:disabled {
     p>label>input[type="checkbox"]::before {
         transition: background-color .15s ease, transform .15s ease;
     }
+
+    a[href="#import"]::after {
+        transition: rotate .15s ease;
+    }
 }
 
 legend {
@@ -445,7 +451,17 @@ fieldset {
     min-height: 1.5rem;
 }
 
-#import.hidden>*,
+/* collapsed fieldset: stretch the legend link over the box so the icon is clickable too */
+.js fieldset:has(> .hidden) {
+    position: relative;
+}
+
+.js fieldset:has(> .hidden)>legend>a.toggle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
 .js fieldset>.hidden>* {
     display: none !important;
 }
@@ -1483,44 +1499,64 @@ h3 {
     overflow: auto;
 }
 
-/* ========== "SQL command" toggle (#import) ========== */
+/* ========== Import toggle (ghost button with disclosure chevron) ========== */
 
 p:has(> a[href="#import"]) {
-    margin-top: 0;
-    display: inline-block;
-    position: relative;
-    vertical-align: top;
-    min-height: 1em;
-    min-width: 6em;
-    /* fieldset's UA padding, which a <p> doesn't get */
-    padding: .3em .75em .625em;
-    text-align: left;
-
-    border: thin solid var(--border);
-    border-radius: var(--border-radius-fieldset);
-}
-
-.message+p:has(> a[href="#import"]) {
-    /* "No rows." case: room for the faked legend above the border */
-    margin-top: 1.2em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 a[href="#import"] {
-    /* legend look-alike on the <p>'s top border; page bg masks the border */
-    position: absolute;
-    top: -0.8em;
-    left: 8px;
-    z-index: 2;
-    padding: 0 .5em;
-    background: var(--back-main);
-    color: var(--sb-muted);
-    font-size: .9em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.3em 0.6em 0.35em;
+    border: thin solid var(--border);
+    border-radius: var(--border-radius);
+    font-size: 95%;
+    text-decoration: none;
+}
+
+a[href="#import"]:hover,
+a[href="#import"]:focus-visible {
+    text-decoration: none;
+    border-color: var(--accent);
+}
+
+a[href="#import"]::before,
+a[href="#import"]::after {
+    width: 1em;
+    height: 1em;
+}
+
+a[href="#import"]::before {
+    --icon: var(--i-upload);
+}
+
+a[href="#import"]::after {
+    --icon: var(--i-chevron-down);
+}
+
+p:has(> #import:not(.hidden))>a[href="#import"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+p:has(> #import:not(.hidden))>a[href="#import"]::after {
+    rotate: 180deg;
 }
 
 #import {
-    /* padding comes from the <p> */
+    align-items: center;
     gap: 0.5rem;
+    /* hides Adminer's ": " text node before the controls */
     color: transparent;
+}
+
+#import.hidden {
+    display: none;
 }
 
 #import>* {
@@ -1531,7 +1567,6 @@ a[href="#import"] {
     color: var(--text-button);
 }
 
-#import.hidden::before,
 .js fieldset>.hidden::before {
     display: block;
     height: 1.5rem;
@@ -1567,17 +1602,6 @@ a[href="#import"] {
 #fieldset-options.hidden::before {
     /* create/alter procedure & function: DEFINER, DETERMINISTIC, ... */
     --icon: var(--i-options);
-}
-
-#import.hidden::before {
-    --icon: var(--i-upload);
-}
-
-#import.hidden {
-    display: block;
-    min-width: 4em;
-    min-height: 1.5rem;
-    color: transparent;
 }
 
 /* ========== Icon buttons (alter table: move / add / remove columns) ========== */

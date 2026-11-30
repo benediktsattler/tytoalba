@@ -45,7 +45,8 @@ a.doc:not(:has(*))::before,
 .column a::before,
 #foot #lang::after,
 #foot .logout::after,
-#import.hidden::before,
+a[href="#import"]::before,
+a[href="#import"]::after,
 .js fieldset>.hidden::before {
     content: "";
     background-color: currentColor;
@@ -180,6 +181,10 @@ p>label>input[type="checkbox"]:disabled {
     p>label>input[type="checkbox"]::before {
         transition: background-color .15s ease, transform .15s ease;
     }
+
+    a[href="#import"]::after {
+        transition: rotate .15s ease;
+    }
 }
 
 legend {
@@ -211,7 +216,17 @@ fieldset {
     min-height: 1.5rem;
 }
 
-#import.hidden>*,
+/* collapsed fieldset: stretch the legend link over the box so the icon is clickable too */
+.js fieldset:has(> .hidden) {
+    position: relative;
+}
+
+.js fieldset:has(> .hidden)>legend>a.toggle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
 .js fieldset>.hidden>* {
     display: none !important;
 }

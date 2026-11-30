@@ -87,44 +87,64 @@ h3 {
     overflow: auto;
 }
 
-/* ========== "SQL command" toggle (#import) ========== */
+/* ========== Import toggle (ghost button with disclosure chevron) ========== */
 
 p:has(> a[href="#import"]) {
-    margin-top: 0;
-    display: inline-block;
-    position: relative;
-    vertical-align: top;
-    min-height: 1em;
-    min-width: 6em;
-    /* fieldset's UA padding, which a <p> doesn't get */
-    padding: .3em .75em .625em;
-    text-align: left;
-
-    border: thin solid var(--border);
-    border-radius: var(--border-radius-fieldset);
-}
-
-.message+p:has(> a[href="#import"]) {
-    /* "No rows." case: room for the faked legend above the border */
-    margin-top: 1.2em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 a[href="#import"] {
-    /* legend look-alike on the <p>'s top border; page bg masks the border */
-    position: absolute;
-    top: -0.8em;
-    left: 8px;
-    z-index: 2;
-    padding: 0 .5em;
-    background: var(--back-main);
-    color: var(--sb-muted);
-    font-size: .9em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.3em 0.6em 0.35em;
+    border: thin solid var(--border);
+    border-radius: var(--border-radius);
+    font-size: 95%;
+    text-decoration: none;
+}
+
+a[href="#import"]:hover,
+a[href="#import"]:focus-visible {
+    text-decoration: none;
+    border-color: var(--accent);
+}
+
+a[href="#import"]::before,
+a[href="#import"]::after {
+    width: 1em;
+    height: 1em;
+}
+
+a[href="#import"]::before {
+    --icon: var(--i-upload);
+}
+
+a[href="#import"]::after {
+    --icon: var(--i-chevron-down);
+}
+
+p:has(> #import:not(.hidden))>a[href="#import"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+p:has(> #import:not(.hidden))>a[href="#import"]::after {
+    rotate: 180deg;
 }
 
 #import {
-    /* padding comes from the <p> */
+    align-items: center;
     gap: 0.5rem;
+    /* hides Adminer's ": " text node before the controls */
     color: transparent;
+}
+
+#import.hidden {
+    display: none;
 }
 
 #import>* {
@@ -135,7 +155,6 @@ a[href="#import"] {
     color: var(--text-button);
 }
 
-#import.hidden::before,
 .js fieldset>.hidden::before {
     display: block;
     height: 1.5rem;
@@ -171,17 +190,6 @@ a[href="#import"] {
 #fieldset-options.hidden::before {
     /* create/alter procedure & function: DEFINER, DETERMINISTIC, ... */
     --icon: var(--i-options);
-}
-
-#import.hidden::before {
-    --icon: var(--i-upload);
-}
-
-#import.hidden {
-    display: block;
-    min-width: 4em;
-    min-height: 1.5rem;
-    color: transparent;
 }
 
 /* ========== Icon buttons (alter table: move / add / remove columns) ========== */
