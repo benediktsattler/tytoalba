@@ -460,6 +460,8 @@ fieldset {
     content: "";
     position: absolute;
     inset: 0;
+    /* above the icon, whose opacity/mask paints it in the positioned layer */
+    z-index: 1;
 }
 
 .js fieldset>.hidden>* {
